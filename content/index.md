@@ -2,7 +2,7 @@
 title: Главная - LemiCraft Wiki
 description: Официальная вики Minecraft проекта LemiCraft
 seo:
-  title: LemiCraft Wiki — База знаний Minecraft проекта
+  title: LemiCraft Wiki - База знаний Minecraft проекта
   description: Документация, инструкции и FAQ по подключению к проекту LemiCraft. Гайды по установке лаунчера, модов и настройке игры
   keywords: lemicraft, minecraft сервер, вики, документация, гайд, инструкция
 ---
@@ -12,40 +12,17 @@ seo:
 База знаний LemiCraft
 
 #description
-Это официальная вики проекта **LemiCraft** — документация, инструкции и ответы на часто задаваемые вопросы
+Инструкции по подключению к LemiCraft, настройке игры и механикам сервера
 
 #links
   :::u-button
   ---
-  color: neutral
+  color: primary
   size: xl
-  to: /home/introduction
+  to: /getting-started/buy
   trailing-icon: i-lucide-arrow-right
   ---
-  Начать
-  :::
-
-  :::u-button
-  ---
-  color: neutral
-  size: xl
-  to: https://lemicraft.ru
-  target: _blank
-  variant: outline
-  ---
-  Главная страница
-  :::
-
-  :::u-button
-  ---
-  color: neutral
-  size: xl
-  to: https://discord.gg/hUjXjc9bQc
-  target: _blank
-  variant: outline
-  icon: i-simple-icons-discord
-  ---
-  Discord-сервер
+  Как получить доступ
   :::
 ::
 
@@ -57,25 +34,25 @@ seo:
     ::::card
     ---
     icon: i-lucide-book-open
-    title: Начало работы
-    to: /home/introduction
+    title: Подготовить игру
+    to: /home/launcher
     ---
-    Знакомство с сервером и первые шаги
+    Скачать лаунчер и настроить игру
     ::::
 
     ::::card
     ---
     icon: i-lucide-rocket
-    title: Подключение
-    to: /getting-started/buy
+    title: Подключиться
+    to: /getting-started/connect
     ---
-    Покупка проходки, подключение и проверка whitelist
+    Адрес сервера и помощь с ошибками входа
     ::::
 
     ::::card
     ---
     icon: i-lucide-help-circle
-    title: FAQ
+    title: Найти ответ
     to: /faq
     ---
     Часто задаваемые вопросы и решения

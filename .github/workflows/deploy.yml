@@ -14,6 +14,7 @@ concurrency:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -51,6 +52,7 @@ jobs:
           script: rm -rf "${{ secrets.DEPLOY_PATH }}/.output.new" && mkdir -p "${{ secrets.DEPLOY_PATH }}/.output.new"
 
       - name: Upload to server (attempt 1)
+        timeout-minutes: 2
         id: deploy1
         continue-on-error: true
         uses: appleboy/scp-action@v0.1.7
@@ -63,14 +65,15 @@ jobs:
           target: "${{ secrets.DEPLOY_PATH }}/.output.new"
           strip_components: 2
           overwrite: true
-          timeout: 90s
-          command_timeout: 5m
+          timeout: 30s
+          command_timeout: 2m
 
       - name: Wait before retry 1
         if: steps.deploy1.outcome == 'failure'
         run: sleep 10
 
       - name: Upload to server (attempt 2)
+        timeout-minutes: 2
         id: deploy2
         if: steps.deploy1.outcome == 'failure'
         continue-on-error: true
@@ -84,14 +87,15 @@ jobs:
           target: "${{ secrets.DEPLOY_PATH }}/.output.new"
           strip_components: 2
           overwrite: true
-          timeout: 90s
-          command_timeout: 5m
+          timeout: 30s
+          command_timeout: 2m
 
       - name: Wait before retry 2
         if: steps.deploy1.outcome == 'failure' && steps.deploy2.outcome == 'failure'
         run: sleep 10
 
       - name: Upload to server (attempt 3)
+        timeout-minutes: 2
         id: deploy3
         if: steps.deploy1.outcome == 'failure' && steps.deploy2.outcome == 'failure'
         uses: appleboy/scp-action@v0.1.7
@@ -104,8 +108,8 @@ jobs:
           target: "${{ secrets.DEPLOY_PATH }}/.output.new"
           strip_components: 2
           overwrite: true
-          timeout: 90s
-          command_timeout: 5m
+          timeout: 30s
+          command_timeout: 2m
 
       # подмена: старая папка уходит в .output.old, новая встаёт на её место, старая удаляется только после проверки.
       # nginx смотрит в .output/public, поэтому внутри новой папки нужен подкаталог public

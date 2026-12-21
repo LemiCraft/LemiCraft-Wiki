@@ -1,136 +1,109 @@
-<template>
-  <div class="lemi-launcher-download">
-    <a
-      v-if="downloadUrl"
-      :href="downloadUrl"
-      class="download-btn"
-      download
-    >
-      <svg class="download-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-      </svg>
-      <div>
-        <div class="download-title">Скачать LemiCraft Launcher</div>
-        <div class="download-meta">{{ fileName }} · {{ fileSizeMb }} МБ · v{{ version }}</div>
-      </div>
-    </a>
-
-    <div v-else-if="error" class="download-error">
-      Не удалось загрузить информацию.
-      <a href="https://github.com/LemiCraft/LemiCraft-Launcher/releases/latest" target="_blank" rel="noopener noreferrer">
-        Скачать с GitHub ↗
-      </a>
-    </div>
-
-    <div v-else class="download-loading">
-      <a href="https://github.com/LemiCraft/LemiCraft-Launcher/releases/latest" target="_blank" rel="noopener noreferrer">
-        Скачать LemiCraft Launcher ↗
-      </a>
-    </div>
-
-    <div v-if="otherDownloads.length" class="other-downloads">
-      <span class="other-title">Другие платформы:</span>
-      <a
-        v-for="d in otherDownloads"
-        :key="d.url"
-        :href="d.url"
-        class="other-link"
-        download
-      >{{ d.label }}</a>
-    </div>
-  </div>
-</template>
-
 <script setup>
-  // Статическая сборка запекла бы версию на момент билда, поэтому тянем её только в браузере
-  const { data, error } = await useAsyncData('lemi-launcher', () =>
-    $fetch('https://lemicraft.ru/api/launcher/version'),
-    { server: false, getCachedData: () => undefined }
-  )
+const releaseUrl = 'https://github.com/LemiCraft/LemiCraft-Launcher/releases/latest'
+const detectedOS = ref(null)
 
-  const downloadUrl = computed(() => data.value?.downloadUrl ?? null)
-  const fileName = computed(() => data.value?.fileName ?? null)
-  const version = computed(() => data.value?.version ?? null)
-  // Linux и macOS приходят в platforms; для macOS и Linux собираем ссылки на файлы
-  const otherDownloads = computed(() => {
-    const p = data.value?.platforms ?? {}
-    const list = []
-    for (const a of p.linux?.assets ?? []) list.push({ url: a.url, label: `Linux · ${a.label}` })
-    for (const a of p.macos?.assets ?? []) list.push({ url: a.url, label: 'macOS' })
-    return list
-  })
+// Releases are fetched by the browser so the static build never pins an old version.
+const { data, error } = await useAsyncData('lemi-launcher', () =>
+  $fetch('https://lemicraft.ru/api/launcher/version'),
+  { server: false, getCachedData: () => undefined }
+)
 
-  const fileSizeMb = computed(() =>
-    data.value?.fileSize ? (data.value.fileSize / 1024 / 1024).toFixed(1) : null
-  )
+onMounted(() => {
+  const { platform, userAgent, maxTouchPoints } = navigator
+  if (/android|iphone|ipad|ipod/i.test(userAgent) || (/mac/i.test(platform) && maxTouchPoints > 1)) return
+
+  if (/win/i.test(platform)) detectedOS.value = 'windows'
+  else if (/mac/i.test(platform)) detectedOS.value = 'macos'
+  else if (/linux/i.test(platform)) detectedOS.value = 'linux'
+})
+
+const linuxAssets = computed(() => data.value?.platforms?.linux?.assets ?? [])
+const macAssets = computed(() => data.value?.platforms?.macos?.assets ?? [])
+const linuxPrimary = computed(() => linuxAssets.value.find(asset => asset.recommended) ?? linuxAssets.value[0])
+const macPrimary = computed(() => macAssets.value.find(asset => asset.recommended) ?? macAssets.value[0])
+
+const platforms = computed(() => [
+  {
+    os: 'windows', name: 'Windows', detail: 'Установщик (.exe)', icon: 'i-lucide-laptop',
+    url: data.value?.downloadUrl, version: data.value?.version
+  },
+  {
+    os: 'macos', name: 'macOS', detail: 'Образ диска (.dmg)', icon: 'i-lucide-apple',
+    url: macPrimary.value?.url, version: data.value?.platforms?.macos?.version
+  },
+  {
+    os: 'linux', name: 'Linux', detail: linuxPrimary.value?.label, icon: 'i-lucide-package',
+    url: linuxPrimary.value?.url, version: data.value?.platforms?.linux?.version
+  }
+].filter(platform => platform.url))
+
+const extras = computed(() => [
+  { url: data.value?.portableUrl, label: 'Windows Portable' },
+  ...linuxAssets.value.filter(asset => asset.url !== linuxPrimary.value?.url)
+    .map(asset => ({ url: asset.url, label: asset.label })),
+  ...macAssets.value.filter(asset => asset.url !== macPrimary.value?.url)
+    .map(asset => ({ url: asset.url, label: asset.label }))
+].filter(asset => asset.url))
 </script>
 
-<style scoped>
-  .lemi-launcher-download {
-    margin: 1rem 0;
-  }
+<template>
+  <div class="my-5 not-prose">
+    <template v-if="platforms.length">
+      <div class="grid gap-2 sm:grid-cols-3">
+        <UButton
+          v-for="platform in platforms"
+          :key="platform.os"
+          :to="platform.url"
+          :color="platform.os === detectedOS ? 'primary' : 'neutral'"
+          :variant="platform.os === detectedOS ? 'solid' : 'ghost'"
+          :icon="platform.icon"
+          :aria-label="`Скачать LemiCraft Launcher для ${platform.name}`"
+          external
+          size="lg"
+          class="min-h-16 justify-start rounded-lg px-4 py-3"
+        >
+          <span class="grid gap-0.5 text-left">
+            <span class="font-semibold">{{ platform.name }}</span>
+            <span class="text-xs" :class="platform.os === detectedOS ? 'opacity-80' : 'text-muted'">
+              {{ [platform.detail, platform.version && `v${platform.version}`].filter(Boolean).join(' · ') }}
+            </span>
+          </span>
+        </UButton>
+      </div>
 
-  .download-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.875rem;
-    padding: 0.875rem 1.25rem;
-    background: var(--accent-primary, #AB141C);
-    color: white;
-    border-radius: 0.625rem;
-    text-decoration: none;
-    font-weight: 600;
-    transition: all 0.2s;
-  }
+      <UAccordion
+        v-if="extras.length"
+        class="mt-2"
+        :items="[{ label: 'Другие варианты загрузки', icon: 'i-lucide-package-open' }]"
+        :ui="{ trigger: 'min-h-11 px-4' }"
+      >
+        <template #content>
+          <div class="flex flex-wrap gap-1 px-2 pb-2">
+            <UButton
+              v-for="asset in extras"
+              :key="asset.url"
+              :to="asset.url"
+              color="neutral"
+              variant="ghost"
+              icon="i-lucide-download"
+              external
+              size="md"
+              class="min-h-11"
+            >
+              {{ asset.label }}
+            </UButton>
+          </div>
+        </template>
+      </UAccordion>
+    </template>
 
-  .download-btn:hover {
-    background: var(--accent-hover, #8f131a);
-    transform: translateY(-2px);
-  }
-
-  .download-icon {
-    width: 1.5rem;
-    height: 1.5rem;
-    flex-shrink: 0;
-  }
-
-  .download-title {
-    font-size: 1rem;
-  }
-
-  .download-meta {
-    font-size: 0.8rem;
-    opacity: 0.8;
-    font-weight: 400;
-    margin-top: 0.125rem;
-  }
-
-  .other-downloads {
-    margin-top: 0.75rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-    font-size: 0.9rem;
-    color: var(--text-secondary);
-  }
-
-  .other-link {
-    color: var(--accent-primary, #AB141C);
-    text-decoration: underline;
-  }
-
-  .download-error {
-    color: var(--text-secondary);
-    font-size: 0.9rem;
-  }
-
-  .download-error a {
-    color: var(--accent-primary, #AB141C);
-    text-decoration: underline;
-  }
-
-  .download-loading {
-    color: var(--text-secondary);
-    font-size: 0.9rem;
-  }
-</style>
+    <template v-else>
+      <p v-if="error" class="mb-2 text-sm text-muted">
+        Не удалось загрузить список файлов. Откройте релиз на GitHub
+      </p>
+      <UButton :to="releaseUrl" color="neutral" variant="outline" icon="i-lucide-external-link" external class="min-h-11">
+        Скачать с GitHub
+      </UButton>
+    </template>
+  </div>
+</template>

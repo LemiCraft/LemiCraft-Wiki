@@ -17,12 +17,35 @@ seo:
 #links
   :::u-button
   ---
-  color: primary
+  color: neutral
   size: xl
-  to: /getting-started/buy
+  to: /home/introduction
   trailing-icon: i-lucide-arrow-right
   ---
-  Как получить доступ
+  Начать
+  :::
+
+  :::u-button
+  ---
+  color: neutral
+  size: xl
+  to: https://lemicraft.ru
+  target: _blank
+  variant: outline
+  ---
+  Главная страница
+  :::
+
+  :::u-button
+  ---
+  color: neutral
+  size: xl
+  to: https://discord.gg/hUjXjc9bQc
+  target: _blank
+  variant: outline
+  icon: i-simple-icons-discord
+  ---
+  Discord-сервер
   :::
 ::
 
@@ -34,25 +57,25 @@ seo:
     ::::card
     ---
     icon: i-lucide-book-open
-    title: Подготовить игру
-    to: /home/launcher
+    title: Начало работы
+    to: /home/introduction
     ---
-    Скачать лаунчер и настроить игру
+    Знакомство с сервером и первые шаги
     ::::
 
     ::::card
     ---
     icon: i-lucide-rocket
-    title: Подключиться
-    to: /getting-started/connect
+    title: Подключение
+    to: /getting-started/buy
     ---
-    Адрес сервера и помощь с ошибками входа
+    Покупка проходки, подключение и проверка whitelist
     ::::
 
     ::::card
     ---
     icon: i-lucide-help-circle
-    title: Найти ответ
+    title: FAQ
     to: /faq
     ---
     Часто задаваемые вопросы и решения

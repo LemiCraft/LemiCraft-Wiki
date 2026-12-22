@@ -12,14 +12,15 @@
         <UButton
           v-for="platform in platforms"
           :key="platform.id"
-          :color="platform.id === detectedOS ? 'primary' : 'gray'"
-          :variant="platform.id === detectedOS ? 'solid' : 'outline'"
+          :color="platform.id === detectedOS ? 'primary' : 'neutral'"
+          :variant="platform.id === detectedOS ? 'solid' : 'soft'"
           size="xl"
           :icon="platform.icon"
           :to="platform.url"
           external
           target="_blank"
           class="download-btn"
+          :class="platform.id !== detectedOS && 'border border-accented'"
         >
           <div class="btn-content">
             <span class="platform-name">{{ platform.name }}</span>
@@ -34,14 +35,14 @@
           <UButton
             v-for="extra in extraPlatforms"
             :key="extra.id"
-            color="gray"
+            color="neutral"
             variant="soft"
             size="lg"
             :icon="extra.icon"
             :to="extra.url"
             external
             target="_blank"
-            class="extra-btn"
+            class="extra-btn border border-accented"
           >
             <div class="btn-content">
               <span class="platform-name">{{ extra.name }}</span>

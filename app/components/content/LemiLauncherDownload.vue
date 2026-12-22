@@ -49,18 +49,19 @@ const extras = computed(() => [
 <template>
   <div class="my-5 not-prose">
     <template v-if="platforms.length">
-      <div class="grid gap-2 sm:grid-cols-3">
+      <div class="grid gap-3 sm:grid-cols-3">
         <UButton
           v-for="platform in platforms"
           :key="platform.os"
           :to="platform.url"
           :color="platform.os === detectedOS ? 'primary' : 'neutral'"
-          :variant="platform.os === detectedOS ? 'solid' : 'ghost'"
+          :variant="platform.os === detectedOS ? 'solid' : 'soft'"
           :icon="platform.icon"
           :aria-label="`Скачать LemiCraft Launcher для ${platform.name}`"
           external
           size="lg"
           class="min-h-16 justify-start rounded-lg px-4 py-3"
+          :class="platform.os !== detectedOS && 'border border-accented'"
         >
           <span class="grid gap-0.5 text-left">
             <span class="font-semibold">{{ platform.name }}</span>
@@ -78,17 +79,17 @@ const extras = computed(() => [
         :ui="{ trigger: 'min-h-11 px-4' }"
       >
         <template #content>
-          <div class="flex flex-wrap gap-1 px-2 pb-2">
+          <div class="flex flex-wrap gap-2 px-2 pb-2">
             <UButton
               v-for="asset in extras"
               :key="asset.url"
               :to="asset.url"
               color="neutral"
-              variant="ghost"
+              variant="soft"
               icon="i-lucide-download"
               external
               size="md"
-              class="min-h-11"
+              class="min-h-11 border border-accented"
             >
               {{ asset.label }}
             </UButton>
